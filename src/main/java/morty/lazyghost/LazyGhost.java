@@ -28,12 +28,14 @@ public final class LazyGhost extends JavaPlugin {
         try { blocks = new Blocks(getResource("blocks.bin.gz")); mobs = new Mobs(getResource("mobs.txt")); }
         catch (Exception e) { throw new IllegalStateException("Не прочиталась табличка блоков", e); }
         if (!blocks.exact) getLogger().warning("Версия майна не 1.21.8: блоки будут простыми цветными кубиками.");
+        Bukkit.getCommandMap().register("lazyghost", play);
         load(); feed = new WorldFeed(this, mobs);
         Bukkit.getScheduler().runTaskTimer(this, this::tick, 1, 1);
         getLogger().info("Призрак готов. Напиши play в консоли сервера.");
     }
 
     @Override public void onDisable() {
+        play.unregister(Bukkit.getCommandMap()); Bukkit.getCommandMap().getKnownCommands().values().removeIf(c -> c == play);
         Game g = game; if (g != null) g.stopAndWait();
         if (hooked != null && original != null) hooked.getWidgets().put(LineReader.ACCEPT_LINE, original);
         dropBody(); if (feed != null) { feed.close(); save(); }
@@ -78,11 +80,20 @@ public final class LazyGhost extends JavaPlugin {
     }
     private void dropBody() { if (body != null) { body.remove(); body = null; } }
 
-    @Override public boolean onCommand(CommandSender s, Command c, String label, String[] a) {
+    /** Команда только для консоли и RCON. Для игроков, даже операторов, её как будто нет: сервер отвечает "неизвестная команда". */
+    private final class Play extends Command {
+        Play() { super("play", "Призрак в консоли и его настройки", "play | play set <ключ> <значение> | play tp <ник|x y z [мир]> | play block <блок> | play info", List.of()); }
+        @Override public boolean testPermissionSilent(CommandSender s) { return s instanceof ConsoleCommandSender || s instanceof RemoteConsoleCommandSender; }
+        @Override public boolean testPermission(CommandSender s) { return testPermissionSilent(s); }
+        @Override public boolean execute(CommandSender s, String l, String[] a) { if (testPermissionSilent(s) && !command(s, a)) s.sendMessage(getUsage()); return true; }
+        @Override public List<String> tabComplete(CommandSender s, String l, String[] a) { return testPermissionSilent(s) ? complete(a) : List.of(); }
+    }
+    private final Play play = new Play();
+
+    private boolean command(CommandSender s, String[] a) {
         if (a.length == 0) {
-            s.sendMessage(game != null ? "Ты уже в игре. Выход: Esc, потом Q." : s instanceof ConsoleCommandSender
-                ? "Сюда не пробиться: эта консоль отдаёт команды целой строкой. В MCSM включи инстансу эмуляцию терминала и перезапусти сервер."
-                : "Призрак запускается только из консоли сервера: play");
+            s.sendMessage(game != null ? "Ты уже в игре. Выход: Esc, потом Q."
+                : "Сюда не пробиться: эта консоль отдаёт команды целой строкой. В MCSM включи инстансу эмуляцию терминала и перезапусти сервер.");
             return true;
         }
         try {
@@ -139,7 +150,7 @@ public final class LazyGhost extends JavaPlugin {
         } else throw new IllegalArgumentException("play tp <ник> или play tp <x> <y> <z> [мир]");
         cam = Game.Cam.at(l); return "Призрак улетел на " + l.getBlockX() + " " + l.getBlockY() + " " + l.getBlockZ();
     }
-    @Override public List<String> onTabComplete(CommandSender s, Command c, String l, String[] a) {
+    private static List<String> complete(String[] a) {
         List<String> o = a.length == 1 ? List.of("set", "tp", "block", "info") : a.length == 2 && a[0].equals("block") ? BLOCKS : a.length == 2 && a[0].equals("set") ? KEYS
             : a.length == 3 && a[0].equals("set") ? (a[1].equals("colors") ? List.of("full", "256") : List.of("hasBody", "nightVision", "loadChunks").contains(a[1]) ? List.of("true", "false") : List.of())
             : a.length == 2 && a[0].equals("tp") ? Bukkit.getOnlinePlayers().stream().map(Player::getName).toList() : List.of();

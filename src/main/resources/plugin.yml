@@ -1,14 +1,6 @@
 name: LazyGhost
-version: '0.4'
+version: '0.5'
 main: morty.lazyghost.LazyGhost
 api-version: '1.21'
 author: morty517
 description: Клиент-призрак прямо в консоли сервера
-commands:
-  play:
-    description: Призрак в консоли и его настройки
-    usage: /play | /play set <ключ> <значение> | /play tp <ник|x y z [мир]> | /play block <блок> | /play info
-    permission: lazyghost.admin
-permissions:
-  lazyghost.admin:
-    default: op
