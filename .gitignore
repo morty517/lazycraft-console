@@ -1,0 +1,4 @@
+*.jar
+out/
+manifest.txt
+__pycache__/

@@ -1,0 +1,94 @@
+creeper creep 5fb055 2f6a2c
+zombie hum 3a8f93 5c8a45
+husk hum 8a7a55 a8966c
+drowned hum 4a8a86 6fb0a4
+skeleton thin c4c4c4 dcdcdc
+stray thin 8fa3a8 cfdadc
+bogged thin 7d8a62 b8bf98
+wither_skeleton thin 333333 4a4a4a
+zombie_villager hum 6e4a34 5c8a45
+villager hum 7a5236 c99a78
+wandering_trader hum 3b5fa8 c99a78
+witch hum 4a2c60 c9a488
+pillager hum 4b4038 959c98
+vindicator hum 3a3f42 959c98
+evoker hum 2e2b30 959c98
+illusioner hum 2f4d8a 959c98
+piglin hum 7a5230 e8a488
+piglin_brute hum 3c3226 e8a488
+zombified_piglin hum 7a5a3c b6826e
+enderman thin 1d1a22 2a2432
+iron_golem hum d3cbc2 c4b6a8
+snow_golem hum f3f7f7 e08a2a
+warden hum 12343c 1f5660
+armor_stand thin a47c4c b98f5b
+player hum 5b1f80 d9a883
+cow quad 4a3526 5e4634
+mooshroom quad a01f22 c23a3c
+pig quad e89a96 f0aca8
+sheep quad e9e6e1 c9a894
+goat quad d9d2c4 c4bba8
+horse quad 8a5a34 6e4526
+donkey quad 7a6a5c 6a5a4c
+mule quad 5c3a26 4c2e1e
+skeleton_horse quad cfcfcf dddddd
+zombie_horse quad 4f7a48 5c8a54
+llama quad d8c49c c8b288
+trader_llama quad d8c49c 3b5fa8
+camel quad d9a657 c8944a
+wolf quad d5d0cc c0b8b0
+cat quad e08a3c f0b070
+ocelot quad e8c860 d8b850
+fox quad e07a28 f2e8dc
+panda quad ececec 222222
+polar_bear quad f2f2ee e4e4de
+hoglin quad b0654e d9a070
+zoglin quad c07868 d8a898
+ravager quad 5c5650 7a726a
+sniffer quad a03a2a 4a8a5c
+armadillo quad a8605a d09a90
+turtle quad 3f8a48 a8a850
+frog quad c87840 d88850
+axolotl quad f0a8c8 f8c0d8
+rabbit quad a08060 b09070
+spider spid 38302c 8a1c1c
+cave_spider spid 1c4a50 8a1c1c
+silverfish box 8a8f92
+endermite box 4a3060
+slime box 6fbf5c
+magma_cube box 5c1e0a
+ghast box f2f2f2
+happy_ghast box f2f2f2
+blaze thin f0b428 f8d048
+breeze thin 8a9ad8 b0bcf0
+shulker box 97699a
+guardian box 5c9488
+elder_guardian box b8b4a0
+chicken quad f2f2f2 e8c030
+parrot box d82020
+bat box 4c3a2c
+bee box ecc040
+allay box 50c8f0
+vex box 8aa4c0
+phantom box 4a5a9a
+cod box b89a70
+salmon box b04038
+tropical_fish box f08020
+pufferfish box e8c030
+squid box 3a5470
+glow_squid box 30a098
+dolphin box 8a9cb0
+tadpole box 5a4430
+item box ffd23c
+experience_orb box 9cf03c
+arrow box d8d0c4
+tnt box d8402c
+minecart cart 6c6c74
+lightning_bolt box ffffff
+end_crystal box e060e0
+item_frame frame a87848
+glow_item_frame frame d8a850
+painting frame 8a5a34
+ender_dragon box 1d1a22
+wither box 2a2a2a
+leash_knot box 6a4a30
