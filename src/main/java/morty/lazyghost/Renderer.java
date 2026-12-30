@@ -5,7 +5,10 @@ import java.util.concurrent.*;
 
 /** Пускает по лучу на пиксель. Читает только снимки мира, поэтому живёт вне основного потока. */
 final class Renderer {
+    /** Табличка: центр доски, куда смотрит лицо, строки и цвет обеих сторон. */
+    record Sign(double x, double y, double z, double nx, double nz, String[] front, String[] back, int frontColor, int backColor) { }
     static final class ChunkData {
+        List<Sign> signs = List.of();
         final int cx, cz, minSec;
         final char[][] ids; final byte[][] block, sky;
         ChunkData(int cx, int cz, int minSec, int n) {
@@ -230,6 +233,14 @@ final class Renderer {
     }
 
     static float wrap(float a) { a %= 360; return a >= 180 ? a - 360 : a < -180 ? a + 360 : a; }
+    /** Таблички не дальше radius от камеры, от дальних к ближним. */
+    List<Sign> signsNear(double radius) {
+        List<Sign> l = new ArrayList<>(); int cx = (int) Math.floor(s.x) >> 4, cz = (int) Math.floor(s.z) >> 4;
+        for (int x = cx - 1; x <= cx + 1; x++) for (int z = cz - 1; z <= cz + 1; z++) { ChunkData c = chunk(x << 4, z << 4); if (c != null) for (Sign q : c.signs) if (dist(q) <= radius) l.add(q); }
+        l.sort((a, b) -> Double.compare(dist(b), dist(a))); return l;
+    }
+    double dist(Sign q) { double a = q.x - s.x, b = q.y - s.y, c = q.z - s.z; return Math.sqrt(a * a + b * b + c * c); }
+    boolean seesFront(Sign q) { return (s.x - q.x) * q.nx + (s.z - q.z) * q.nz >= 0; }
     double[] entPos(Ent e, double lerp) {
         double k = Math.min(1, lerp);
         return new double[]{e.px + (e.x - e.px) * k, e.py + (e.y - e.py) * k, e.pz + (e.z - e.pz) * k};

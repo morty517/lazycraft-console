@@ -1,5 +1,5 @@
 name: LazyGhost
-version: '0.5'
+version: '0.6'
 main: morty.lazyghost.LazyGhost
 api-version: '1.21'
 author: morty517

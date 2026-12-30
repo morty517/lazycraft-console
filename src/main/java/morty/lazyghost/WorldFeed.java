@@ -5,7 +5,8 @@ import java.util.concurrent.*;
 import net.minecraft.core.SectionPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.*;
+import net.minecraft.world.level.block.entity.*;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.*;
 import net.minecraft.world.level.chunk.status.ChunkStatus;
@@ -83,10 +84,31 @@ final class WorldFeed {
         for (int i = 0; i <= Math.min(n - 1, top + 1); i++) { SectionPos p = SectionPos.of(d.cx, d.minSec + i, d.cz);
             DataLayer b = bl.getDataLayerData(p), s = sl.getDataLayerData(p);
             if (b != null) d.block[i] = b.getData().clone(); if (s != null) d.sky[i] = s.getData().clone(); }
+        d.signs = signs(lc);
         Map<Long, Renderer.ChunkData> to = chunks;
         unpack.execute(() -> {
             for (int i = 0; i < n; i++) if (copy[i] != null) { char[] a = new char[4096]; for (int j = 0; j < 4096; j++) a[j] = (char) Block.getId(copy[i].get(j)); d.ids[i] = a; }
             to.put(Renderer.key(d.cx, d.cz), d); });
+    }
+
+    private static List<Renderer.Sign> signs(LevelChunk c) {
+        List<Renderer.Sign> l = null;
+        for (BlockEntity e : c.getBlockEntities().values()) {
+            if (!(e instanceof SignBlockEntity s) || !(s.getBlockState().getBlock() instanceof SignBlock b)) continue;
+            String[] f = lines(s.getFrontText()), k = lines(s.getBackText()); if (f.length == 0 && k.length == 0) continue;
+            BlockState st = s.getBlockState(); double yaw = Math.toRadians(b.getYRotationDegrees(st)); var p = s.getBlockPos(); var m = b.getSignHitboxCenterPosition(st);
+            // хитбокс у табличек на ножке и подвесных не совпадает с самой доской
+            double y = b instanceof StandingSignBlock ? .83 : b instanceof CeilingHangingSignBlock || b instanceof WallHangingSignBlock ? .31 : m.y;
+            if (l == null) l = new ArrayList<>();
+            l.add(new Renderer.Sign(p.getX() + m.x, p.getY() + y, p.getZ() + m.z, -Math.sin(yaw), Math.cos(yaw), f, k, s.getFrontText().getColor().getTextColor() & 0xffffff, s.getBackText().getColor().getTextColor() & 0xffffff));
+        }
+        return l == null ? List.of() : l;
+    }
+    /** Пустые строки сверху и снизу выкидываем, внутри оставляем. */
+    private static String[] lines(SignText t) {
+        var m = t.getMessages(false); int a = 0, b = m.length; String[] o = new String[b];
+        for (int i = 0; i < b; i++) o[i] = m[i].getString().strip();
+        while (a < b && o[a].isEmpty()) a++; while (b > a && o[b - 1].isEmpty()) b--; return Arrays.copyOfRange(o, a, b);
     }
 
     /** Поворот тела игрока считает сам клиент, у сервера он неточный. Повторяем клиентские правила (зовётся раз в 2 тика). */

@@ -24,6 +24,7 @@ final class Game {
     }
     private static final int ESC = 27, UP = 1000, DOWN = 1001, RIGHT = 1002, LEFT = 1003, PGUP = 1004, PGDN = 1005, DEL = 1006, HOME = 1007, END = 1008, NONE = -2, BIG = 2000;
     private static final int C_BG = 0x101014, C_BAR = 0x26203a, C_IN = 0x18181f, C_TXT = 0xd0d0d8, C_DIM = 0x7a7a8a, C_ACC = 0xb48cff;
+    private static final double SIGN_RADIUS = 5;
     private record Line(char[] ch, int[] fg) { }
 
     private final LazyGhost pl; private final LineReader reader; private final Terminal term;
@@ -119,7 +120,9 @@ final class Game {
         if (d == ESC) { pushed = ESC; return ESC; }
         if (d != '[' && d != 'O') return NONE;
         StringBuilder s = new StringBuilder(); int e;
-        while (true) { e = readCh(50); if (e < 0) return NONE; if (d == '[' && s.isEmpty() && e == 'M') { int b = readCh(50) - 32, x = readCh(50) - 33, y = readCh(50) - 33; mouse(b, x, y, (b & 3) == 3); return NONE; }
+        while (true) { e = readCh(50); if (e < 0) return NONE; if (d == '[' && s.isEmpty() && e == 'M') { int b = readCh(50) - 32, x = readCh(50) - 33, y = readCh(50) - 33; boolean up = (b & 3) == 3;
+                if (mx >= 0 && !up && (b & 64) == 0) b |= 32; // JLine на винде не помечает движение: кнопка уже зажата, значит тащат
+                mouse(b, x, y, up); return NONE; }
             if (e >= 64 && e <= 126) break; s.append((char) e); if (s.length() > 24) return NONE; }
         String p = s.toString(); if ((e == 'M' || e == 'm') && p.startsWith("<")) { String[] q = p.substring(1).split(";");
             try { if (q.length == 3) mouse(Integer.parseInt(q[0]), Integer.parseInt(q[1]) - 1, Integer.parseInt(q[2]) - 1, e == 'm'); } catch (NumberFormatException ignored) { } return NONE; }
@@ -256,8 +259,23 @@ final class Game {
         } catch (InterruptedException e) { Thread.currentThread().interrupt(); quit = true; } catch (Exception ignored) { }
     }
 
+    /** Вблизи пишем текст табличек буквами поверх доски: пикселями его не прочитать. */
+    private void signs(Renderer r, int vh) {
+        for (Renderer.Sign q : r.signsNear(SIGN_RADIUS)) {
+            boolean front = r.seesFront(q); String[] l = front ? q.front() : q.back(); int c = front ? q.frontColor() : q.backColor(); if (l.length == 0) continue;
+            double[] p = r.project(q.x(), q.y(), q.z()); if (p == null) continue; int x = (int) p[0], y = (int) p[1];
+            if (x < 0 || y < 0 || x >= W || y >= vh * 2 || r.depth[y * W + x] < p[2] - .6) continue;
+            if ((c >> 16 & 255) * 3 + (c >> 8 & 255) * 6 + (c & 255) < 1100) c = 0xffffff; // чёрный по тёмному не видно
+            int w = 0; for (String s : l) w = Math.max(w, Math.min(48, s.length()));
+            for (int i = 0; i < l.length; i++) { String s = l[i].length() > 48 ? l[i].substring(0, 48) : l[i]; int yy = (int) Math.round(p[1] / 2 - l.length / 2.0) + i, x0 = x - w / 2; if (yy < 0 || yy >= vh) continue;
+                int pad = (w - s.length()) / 2;
+                for (int k = -1; k <= w; k++) { if (x0 + k < 0 || x0 + k >= W) continue; int j = yy * W + x0 + k, t = k - pad;
+                    scr.put(x0 + k, yy, t >= 0 && t < s.length() ? s.charAt(t) : ' ', c, Renderer.mul(Renderer.mix(scr.fg[j], scr.bg[j], .5f), .35f)); } }
+        }
+    }
     private void draw(Renderer r, Renderer.Scene sc, int vh, String stat) {
         for (int y = 0; y < vh; y++) for (int x = 0; x < W; x++) { int i = y * W + x; scr.ch[i] = '▀'; scr.fg[i] = r.px[y * 2 * W + x]; scr.bg[i] = r.px[(y * 2 + 1) * W + x]; }
+        signs(r, vh);
         for (Renderer.Ent e : sc.ents) { if (e.label == null) continue; double[] p = r.entPos(e, sc.entLerp), q = r.project(p[0], p[1] + e.h + .35, p[2]); if (q == null || q[2] > sc.view * 16) continue;
             int x = (int) q[0], y = (int) q[1]; if (x < 0 || y < 0 || x >= W || y >= vh * 2 || r.depth[y * W + x] < q[2] - .6) continue; String n = e.label.length() > 32 ? e.label.substring(0, 32) : e.label;
             for (int i = 0, x0 = x - n.length() / 2; i < n.length(); i++) if (x0 + i >= 0 && x0 + i < W) { int j = y / 2 * W + x0 + i; scr.put(x0 + i, y / 2, n.charAt(i), e.player ? 0xffffff : 0xffe07a, Renderer.mul(Renderer.mix(scr.fg[j], scr.bg[j], .5f), .4f)); } }
